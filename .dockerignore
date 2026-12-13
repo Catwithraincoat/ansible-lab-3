@@ -1,0 +1,6 @@
+*
+!docker/
+!ansible/
+!app/
+app/target/
+**/.DS_Store

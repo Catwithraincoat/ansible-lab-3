@@ -1,0 +1,4 @@
+---
+- name: Перечитать конфигурацию nginx
+  ansible.builtin.command: nginx -s reload
+  when: not supervisor_update.changed and not process_start.changed
