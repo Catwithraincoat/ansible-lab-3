@@ -6,5 +6,4 @@ if [ ! -f /root/.ssh/id_ed25519 ]; then
 fi
 install -m 0644 /root/.ssh/id_ed25519.pub /keys/authorized_keys
 
-# Оставляем мастер доступным для запуска playbook через docker compose exec.
 exec sleep infinity
