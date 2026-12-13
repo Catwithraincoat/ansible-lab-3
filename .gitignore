@@ -1,0 +1,6 @@
+.DS_Store
+.idea/
+.vscode/
+app/target/
+*.retry
+.env

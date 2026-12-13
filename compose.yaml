@@ -1,0 +1,39 @@
+name: ansible-lab-3
+
+x-server: &server
+  build:
+    context: .
+    dockerfile: docker/server.Dockerfile
+  depends_on:
+    master:
+      condition: service_healthy
+  volumes:
+    - public-key:/keys:ro
+  healthcheck:
+    test: ["CMD", "supervisorctl", "status", "sshd"]
+    interval: 5s
+    start_period: 10s
+    timeout: 5s
+    retries: 5
+
+services:
+  master:
+    build:
+      context: .
+      dockerfile: docker/master.Dockerfile
+    volumes:
+      - public-key:/keys
+    healthcheck:
+      test: ["CMD", "cmp", "-s", "/root/.ssh/id_ed25519.pub", "/keys/authorized_keys"]
+      interval: 3s
+
+  app:
+    <<: *server
+
+  nginx:
+    <<: *server
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+
+volumes:
+  public-key:

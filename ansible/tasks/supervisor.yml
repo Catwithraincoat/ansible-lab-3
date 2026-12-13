@@ -1,0 +1,22 @@
+---
+- name: Установить конфигурацию процесса {{ program }}
+  ansible.builtin.copy:
+    src: "{{ program }}.conf"
+    dest: "/etc/supervisor/conf.d/{{ program }}.conf"
+    mode: "0644"
+
+- name: Применить настройки Supervisor
+  ansible.builtin.command: supervisorctl update
+  register: supervisor_update
+  changed_when: supervisor_update.stdout != ''
+
+- name: Проверить состояние процесса {{ program }}
+  ansible.builtin.command: "supervisorctl status {{ program }}"
+  register: process_status
+  changed_when: false
+  failed_when: process_status.rc not in [0, 3]
+
+- name: Запустить остановленный процесс
+  ansible.builtin.command: "supervisorctl start {{ program }}"
+  when: process_status.rc == 3
+  register: process_start
